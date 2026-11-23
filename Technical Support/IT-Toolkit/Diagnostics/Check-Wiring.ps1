@@ -115,7 +115,7 @@ if ($missingFolders.Count -eq 0) { Write-Ok 'Folder layout is complete' }
 
 # 6. start files
 foreach ($bat in 'START.bat', 'START-AsAdmin.bat') {
-    if (-not (Test-Path -LiteralPath (Join-Path $root $bat))) { Write-Fail "$bat is missing"; $fails++ }
+    if (-not (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $root) $bat))) { Write-Fail "$bat is missing"; $fails++ }
 }
 
 # 7. scripts nobody can reach from a button (information only)

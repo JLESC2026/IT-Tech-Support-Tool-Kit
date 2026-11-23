@@ -1,16 +1,16 @@
 # Runtime output
-Technical Support/Logs/*
-!Technical Support/Logs/.keep
-Technical Support/Reports/*
-!Technical Support/Reports/.keep
-Technical Support/Config/backup/
+Technical Support/IT-Toolkit/Logs/*
+!Technical Support/IT-Toolkit/Logs/.keep
+Technical Support/IT-Toolkit/Reports/*
+!Technical Support/IT-Toolkit/Reports/.keep
+Technical Support/IT-Toolkit/Config/backup/
 Assess/Reports/*
 !Assess/Reports/.keep
 
 # Bundled portable applications are large runtime payloads, not source.
-Technical Support/PortableApps/*/**
-!Technical Support/PortableApps/*/**/
-!Technical Support/PortableApps/*/**/.keep
+Technical Support/IT-Toolkit/PortableApps/*/**
+!Technical Support/IT-Toolkit/PortableApps/*/**/
+!Technical Support/IT-Toolkit/PortableApps/*/**/.keep
 
 Thumbs.db
 desktop.ini
