@@ -153,7 +153,7 @@ try {
     Write-Step "Done. Toolkit $($m.version) is in $installDir"
     Write-Host "  Start it:        $installDir\START.bat   (or START-AsAdmin.bat)"
     Write-Host "  Assessment:      $installDir\Assess\Assess.bat"
-    Write-Host "  Portable tools:  put them in $installDir\PortableApps\<category>  (see PortableApps\README.txt)"
+    Write-Host "  Portable tools:  put them in $toolDir\PortableApps\<category>  (see PortableApps\README.txt)"
 } catch {
     Write-Host "[ITTK] Error: $($_.Exception.Message)" -ForegroundColor Red
     Read-Host 'Press Enter to close' | Out-Null

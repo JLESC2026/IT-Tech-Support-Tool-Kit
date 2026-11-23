@@ -2,7 +2,7 @@
 
 | Folder / file | What it is |
 |---|---|
-| `Technical Support/` | Diagnose-and-fix dashboard (`Launcher\Toolkit.ps1`) with portable apps |
+| `Technical Support/` | Diagnose-and-fix dashboard with portable apps. `START.bat` and `START-AsAdmin.bat` sit here; all tool folders (`Launcher\`, `Config\`, `Logs\`, `PortableApps\` and so on) are inside `Technical Support\IT-Toolkit\` |
 | `Assess/` | Separate read-only full-PC assessment -> single HTML report |
 | `toolkit`, `ShortLinks/assess`, `Install.ps1` | Launcher source files. The **Release** workflow (`.github/workflows/release.yml`) publishes them to the `JLESC2026.github.io` site as `toolkit`, `assess` and `install`. The assessment launcher is kept outside the root because the root already contains the `Assess/` folder; Windows does not allow both `Assess` and `assess` there. |
 
