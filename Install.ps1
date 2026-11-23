@@ -68,7 +68,7 @@ try {
     if (-not (Test-Path -LiteralPath $dest -PathType Container)) { throw "The target '$dest' does not exist. Nothing was changed." }
 
     $installDir = Join-Path $dest $FolderName
-    $updating = Test-Path -LiteralPath (Join-Path $installDir 'Launcher\Toolkit.ps1')
+    $updating = (Test-Path -LiteralPath (Join-Path $installDir 'Launcher\Toolkit.ps1')) -or (Test-Path -LiteralPath (Join-Path $installDir 'IT-Toolkit\Launcher\Toolkit.ps1'))
     Write-Host ''
     if ($updating) {
         Write-Host "An existing toolkit was found in $installDir" -ForegroundColor Yellow
@@ -115,14 +115,14 @@ try {
     $launcher = Get-ChildItem -LiteralPath $src.FullName -Recurse -File -Filter 'Toolkit.ps1' |
         Where-Object { (Split-Path $_.DirectoryName -Leaf) -eq 'Launcher' } | Select-Object -First 1
     if (-not $launcher) { throw 'Launcher\Toolkit.ps1 not found in the download. Nothing was changed.' }
-    $root = Split-Path $launcher.DirectoryName -Parent
+    $root = Split-Path $launcher.DirectoryName -Parent; $top = $root; $parent = Split-Path $root -Parent; if (-not (Test-Path -LiteralPath (Join-Path $root 'START.bat')) -and (Test-Path -LiteralPath (Join-Path $parent 'START.bat'))) { $top = $parent }; $toolDir = $installDir; if ($top -ne $root) { $toolDir = Join-Path $installDir (Split-Path $root -Leaf) }
 
     # ---------- Copy (keeps the user's files when updating) ----------
     if (-not (Test-Path -LiteralPath $installDir)) { New-Item -ItemType Directory -Path $installDir | Out-Null }
     $robo = @('/E', '/NFL', '/NDL', '/NJH', '/NJS', '/NP')
     if ($updating) {
         # Keep a dated copy of the old configuration, then never overwrite settings.json or touch Logs / Reports.
-        $cfg = Join-Path $installDir 'Config'
+        $cfg = Join-Path $toolDir 'Config'
         if (Test-Path -LiteralPath $cfg) {
             $bk = Join-Path $cfg ('backup\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
             New-Item -ItemType Directory -Path $bk -Force | Out-Null
@@ -135,7 +135,7 @@ try {
         $robo += @('/XF', 'settings.json', '/XD', 'Logs', 'Reports', 'backup')
     }
     Write-Step "Copying to $installDir ..."
-    & robocopy.exe $root $installDir @robo | Out-Null
+    if ($top -ne $root -and (Test-Path -LiteralPath (Join-Path $installDir 'Launcher\Toolkit.ps1'))) { New-Item -ItemType Directory -Path $toolDir -Force | Out-Null; Get-ChildItem -LiteralPath $installDir -Directory | Where-Object { $_.Name -notin @((Split-Path $toolDir -Leaf), 'Assess') } | ForEach-Object { Move-Item -LiteralPath $_.FullName -Destination $toolDir -Force } }; & robocopy.exe $top $installDir @robo | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Copy failed (robocopy exit code $LASTEXITCODE)." }
 
     # The read-only PC assessment travels with the USB copy as well.
@@ -147,7 +147,7 @@ try {
 
     Get-ChildItem -LiteralPath $installDir -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
 
-    if (-not (Test-Path -LiteralPath (Join-Path $installDir 'Launcher\Toolkit.ps1'))) { throw 'The copy could not be verified: Launcher\Toolkit.ps1 is missing in the target.' }
+    if (-not (Test-Path -LiteralPath (Join-Path $toolDir 'Launcher\Toolkit.ps1'))) { throw 'The copy could not be verified: Launcher\Toolkit.ps1 is missing in the target.' }
 
     Write-Host ''
     Write-Step "Done. Toolkit $($m.version) is in $installDir"
